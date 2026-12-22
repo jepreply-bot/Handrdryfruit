@@ -8,6 +8,7 @@ interface Props {
   tone?: 'light' | 'dark'
   product?: string
   weight?: string
+  href?: string
   class?: string
   dataWhatsappLink?: boolean
 }
@@ -18,12 +19,13 @@ const {
   tone = 'light',
   product,
   weight,
+  href: hrefOverride,
   class: extraClass = '',
   dataWhatsappLink = false,
 } = Astro.props
 
 const isCall = variant === 'call'
-const href = isCall ? `tel:${SITE.phone}` : buildWhatsAppUrl(product, weight)
+const href = hrefOverride ?? (isCall ? `tel:${SITE.phone}` : buildWhatsAppUrl(product, weight))
 const ariaLabel = product
   ? isCall
     ? `Call us to order ${product}`

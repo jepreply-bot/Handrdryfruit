@@ -1,8 +1,10 @@
-import { buildWhatsAppUrl, SITE } from './site'
+import { buildOrderWhatsAppUrl, formatPrice, formatWeight, SITE } from './site'
 
 export type ProductOption = {
   readonly weight: string
+  readonly grams: number
   readonly price: number
+  readonly originalPrice: number
 }
 
 export type Product = {
@@ -21,6 +23,26 @@ export type Product = {
   readonly offer?: boolean
 }
 
+function toCharmPrice(originalPrice: number): number {
+  return originalPrice % 10 === 0 ? originalPrice - 1 : originalPrice
+}
+
+function createKgOptions(
+  originalKgPrice: number,
+  originalHalfKgPrice?: number,
+): readonly ProductOption[] {
+  const kgPrice = toCharmPrice(originalKgPrice)
+  const halfKgOriginal = originalHalfKgPrice ?? Math.round(originalKgPrice / 2)
+  const halfKgPrice = originalHalfKgPrice
+    ? toCharmPrice(originalHalfKgPrice)
+    : Math.ceil(kgPrice / 2)
+
+  return [
+    { weight: '500g', grams: 500, price: halfKgPrice, originalPrice: halfKgOriginal },
+    { weight: '1 KG', grams: 1000, price: kgPrice, originalPrice: originalKgPrice },
+  ]
+}
+
 export const PRODUCTS: readonly Product[] = [
   {
     id: 'chalghoza',
@@ -36,7 +58,7 @@ export const PRODUCTS: readonly Product[] = [
     servingHeading: 'How to enjoy it',
     serving:
       'Crack the shell and discard it. Enjoy the kernels on their own, lightly toast them for a salad, or scatter a handful over pulao.',
-    options: [{ weight: '1/2 kg', price: 3500 }],
+    options: [{ weight: '500g', grams: 500, price: toCharmPrice(3500), originalPrice: 3500 }],
   },
   {
     id: 'almond-shell',
@@ -48,11 +70,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Almonds with shell',
     description:
-      'Whole almonds in their shells are a classic teatime snack. Crack just as many as you want from the 1 kg pack, and leave the rest in their shells until you need them.',
+      'Whole almonds in their shells are a classic teatime snack. Available in 500g and 1 KG packs, so you can crack just as many as you want and leave the rest in their shells until you need them.',
     servingHeading: 'How to enjoy it',
     serving:
       'Use a nutcracker and discard the shells. Toast the kernels or serve them with walnuts and dried fruit for a simple sharing platter.',
-    options: [{ weight: '1 kg', price: 1500 }],
+    options: createKgOptions(1500),
   },
   {
     id: 'almond-kernel',
@@ -64,11 +86,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Almonds without shell',
     description:
-      'Shelled almond kernels are ready to eat, chop, or grind. This 1 kg pack is handy for regular baking and snacking without the work of cracking whole almonds.',
+      'Shelled almond kernels are ready to eat, chop, or grind. Available in 500g and 1 KG packs for baking and snacking without the work of cracking whole almonds.',
     servingHeading: 'How to enjoy it',
     serving:
       'Chop the kernels into porridge or cake batter, slice them over kheer, or toss them with golden raisins for a sweet and crunchy snack.',
-    options: [{ weight: '1 kg', price: 3600 }],
+    options: createKgOptions(3600),
   },
   {
     id: 'walnut-shell',
@@ -80,11 +102,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Whole walnuts with shell',
     description:
-      'Whole walnuts have a hard, wrinkled shell and a rich, earthy kernel. Choose the 1 kg in-shell pack if you prefer to crack walnuts a few at a time.',
+      'Whole walnuts have a hard, wrinkled shell and a rich, earthy kernel. Choose between 500g and 1 KG in-shell packs if you prefer to crack walnuts a few at a time.',
     servingHeading: 'How to enjoy it',
     serving:
       'Crack the shells with a nutcracker and discard them. Serve the kernels with an apple salad or add them to a platter with dried figs.',
-    options: [{ weight: '1 kg', price: 1300 }],
+    options: createKgOptions(1300),
   },
   {
     id: 'walnut-kernel',
@@ -96,11 +118,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Shelled walnut halves',
     description:
-      'These shelled walnuts bring a rich, earthy flavour to snacks and recipes without the prep of cracking shells. The 1 kg pack is useful if you bake often or regularly add walnuts to breakfast.',
+      'These shelled walnuts bring a rich, earthy flavour to snacks and recipes without the prep of cracking shells. Available in 500g and 1 KG packs for everyday breakfast or regular baking.',
     servingHeading: 'How to enjoy it',
     serving:
       'Fold rough-chopped walnuts into banana bread or brownies. Try a few halves on yoghurt with honey, or mix them with raisins.',
-    options: [{ weight: '1 kg', price: 2800 }],
+    options: createKgOptions(2800),
   },
   {
     id: 'khilawo',
@@ -112,14 +134,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Hunzai Chocolate Khilawo pieces',
     description:
-      'Hunzai Chocolate Khilawo is a chewy, bite-sized sweet inspired by the dry fruit traditions of Hunza. Try the half-kilo pack or choose 1 kg to share with guests.',
+      'Hunzai Chocolate Khilawo is a chewy, bite-sized sweet inspired by the dry fruit traditions of Hunza. Try the 500g pack or choose 1 KG to share with guests.',
     servingHeading: 'How to enjoy it',
     serving:
       'Serve a few pieces with tea or add them to a platter with nuts and dried figs. Ask us about ingredients and allergens before ordering if you have dietary restrictions.',
-    options: [
-      { weight: '1/2 kg', price: 1700 },
-      { weight: '1 kg', price: 3400 },
-    ],
+    options: createKgOptions(3400, 1700),
     offer: true,
   },
   {
@@ -132,14 +151,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Pure amber honey in a glass jar with a wooden dipper',
     description:
-      'This amber honey comes in 1/2 kg and 1 kg packs. Keep it on hand for breakfast, warm drinks, or a quick honey and lemon dressing.',
+      'This amber honey comes in 500g and 1 KG packs. Keep it on hand for breakfast, warm drinks, or a quick honey and lemon dressing.',
     servingHeading: 'How to enjoy it',
     serving:
       'Drizzle it over plain yoghurt with walnuts, spread it on toast, or stir a spoonful into a warm drink. Honey should not be given to children under one year old.',
-    options: [
-      { weight: '1/2 kg', price: 1700 },
-      { weight: '1 kg', price: 3300 },
-    ],
+    options: createKgOptions(3300, 1700),
     offer: true,
   },
   {
@@ -152,11 +168,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Whole creamy cashew nuts',
     description:
-      'Kaajo, also spelled kaju, are cashew kernels with a mild, creamy taste. The 1 kg pack works for sharing or keeping cashews handy for sweet and savoury cooking.',
+      'Kaajo, also spelled kaju, are cashew kernels with a mild, creamy taste. Available in 500g and 1 KG packs for sharing or keeping cashews handy for sweet and savoury cooking.',
     servingHeading: 'How to enjoy it',
     serving:
       'Stir cashews into pulao, chop them into biscuits, or blend them into a creamy sauce. Pair them with dark raisins for a simple snack.',
-    options: [{ weight: '1 kg', price: 5000 }],
+    options: createKgOptions(5000),
   },
   {
     id: 'salajeet',
@@ -172,7 +188,7 @@ export const PRODUCTS: readonly Product[] = [
     servingHeading: 'Before ordering',
     serving:
       'If you have questions about whether salajeet is suitable for you, speak with a qualified healthcare professional before use.',
-    options: [{ weight: '10 g', price: 700 }],
+    options: [{ weight: '10 g', grams: 10, price: toCharmPrice(700), originalPrice: 700 }],
   },
   {
     id: 'saddar-khaani',
@@ -184,11 +200,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Long golden-green Saddar Khaani raisins',
     description:
-      'Saddar Khaani kishmish are long, golden-green raisins with a chewy bite. This 1 kg pack is suited to sharing or adding sweetness to rice dishes and desserts.',
+      'Saddar Khaani kishmish are long, golden-green raisins with a chewy bite. Available in 500g and 1 KG packs for sharing or adding sweetness to rice dishes and desserts.',
     servingHeading: 'How to enjoy it',
     serving:
       'Mix a handful with almonds, stir them through overnight oats, or add them to pulao and seviyan.',
-    options: [{ weight: '1 kg', price: 1800 }],
+    options: createKgOptions(1800),
   },
   {
     id: 'kishmish',
@@ -200,11 +216,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Dark brown kishmish raisins',
     description:
-      'These dark kishmish are everyday raisins for snacking, cooking, and baking. The 1 kg pack is a practical pantry choice when you use raisins regularly.',
+      'These dark kishmish are everyday raisins for snacking, cooking, and baking. Choose the 500g or 1 KG pack to match how often you use raisins in your kitchen.',
     servingHeading: 'How to enjoy it',
     serving:
       'Fold them into buns or biscuits, stir them into porridge, or pair them with shelled walnuts for a quick snack.',
-    options: [{ weight: '1 kg', price: 1600 }],
+    options: createKgOptions(1600),
   },
   {
     id: 'anjir',
@@ -216,11 +232,11 @@ export const PRODUCTS: readonly Product[] = [
     height: 334,
     alt: 'Whole and sliced dried anjir figs',
     description:
-      'Anjir, or dried figs, are chewy with tiny seeds that give them a gentle crunch. The 1 kg pack works for teatime platters, everyday snacks, and baking.',
+      'Anjir, or dried figs, are chewy with tiny seeds that give them a gentle crunch. Available in 500g and 1 KG packs for teatime platters, everyday snacks, and baking.',
     servingHeading: 'How to enjoy it',
     serving:
       'Slice them onto a cheese board, chop them into oats, or serve them whole alongside walnuts and tea.',
-    options: [{ weight: '1 kg', price: 3200 }],
+    options: createKgOptions(3200),
   },
 ] as const
 
@@ -231,7 +247,7 @@ export function getProductPath(product: Product): string {
 }
 
 export function getProductPackSummary(product: Product): string {
-  return product.options.map((opt) => `${opt.weight}: Rs. ${opt.price}`).join(' or ')
+  return product.options.map((opt) => `${opt.weight}: ${formatPrice(opt.price)}`).join(' or ')
 }
 
 export function getRelatedProducts(product: Product, count = 6): Product[] {
@@ -257,7 +273,14 @@ export function buildProductSchema(product: Product, siteOrigin: string) {
       name: `${product.name} (${option.weight})`,
       price: option.price,
       priceCurrency: 'PKR',
-      url: buildWhatsAppUrl(product.name, option.weight),
+      url: buildOrderWhatsAppUrl({
+        productName: product.name,
+        weight: option.weight,
+        quantity: 1,
+        unitPrice: option.price,
+        totalWeight: formatWeight(option.grams),
+        totalAmount: option.price,
+      }),
     })),
   }
 }

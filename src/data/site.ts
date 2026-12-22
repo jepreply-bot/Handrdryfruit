@@ -88,6 +88,40 @@ export function formatPrice(value: number): string {
   return `Rs. ${value.toLocaleString('en-PK')}`
 }
 
+export function formatWeight(totalGrams: number): string {
+  if (totalGrams >= 1000) {
+    const kg = totalGrams / 1000
+    return `${Number.isInteger(kg) ? kg : Number(kg.toFixed(2))} KG`
+  }
+  return totalGrams % 100 === 0 ? `${totalGrams}g` : `${totalGrams} g`
+}
+
+export type WhatsAppOrderDetails = {
+  productName: string
+  weight: string
+  quantity: number
+  unitPrice: number
+  totalWeight: string
+  totalAmount: number
+}
+
+export function buildWhatsAppOrderMessage(order: WhatsAppOrderDetails): string {
+  return [
+    'Hello! I would like to place an order:',
+    `Product: ${order.productName}`,
+    `Weight: ${order.weight}`,
+    `Quantity: ${order.quantity}`,
+    `Price per unit: ${formatPrice(order.unitPrice)}`,
+    `Total quantity: ${order.totalWeight}`,
+    `Total amount: ${formatPrice(order.totalAmount)}`,
+    'Please confirm availability and delivery details.',
+  ].join('\n')
+}
+
+export function buildOrderWhatsAppUrl(order: WhatsAppOrderDetails): string {
+  return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(buildWhatsAppOrderMessage(order))}`
+}
+
 export function buildWhatsAppUrl(productName?: string, weight?: string): string {
   const message = productName
     ? `Hi H&R Dry Fruits, I want to order ${productName} (${weight}).`
