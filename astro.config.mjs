@@ -17,7 +17,7 @@ function resolveSiteUrl() {
       // Ignore invalid env value and fall through
     }
   }
-  return 'https://hr-dry-fruits.example'
+  return 'https://handr.dryfruit.workers.dev'
 }
 
 // This site is 100% static (no SSR routes or Cloudflare runtime bindings).

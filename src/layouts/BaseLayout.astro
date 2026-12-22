@@ -26,7 +26,7 @@ const {
   schema,
 } = Astro.props
 
-const siteOrigin = (Astro.site?.toString() || 'https://hr-dry-fruits.example').replace(/\/+$/, '')
+const siteOrigin = (Astro.site?.toString() || 'https://handr.dryfruit.workers.dev').replace(/\/+$/, '')
 const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`
 const canonicalUrl = `${siteOrigin}${canonicalPath}`
 const absoluteImageUrl = image.startsWith('http') ? image : `${siteOrigin}${image}`

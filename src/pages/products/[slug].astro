@@ -24,7 +24,7 @@ interface Props {
 }
 
 const { product } = Astro.props
-const siteOrigin = (Astro.site?.toString() || 'https://hr-dry-fruits.example').replace(/\/+$/, '')
+const siteOrigin = (Astro.site?.toString() || 'https://handr.dryfruit.workers.dev').replace(/\/+$/, '')
 const productUrl = `${siteOrigin}${getProductPath(product)}`
 
 const pageTitle = `Buy ${product.name} in Karachi | ${SITE.name}`
