@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import OrderLink from './OrderLink.astro'
-import { buildOrderWhatsAppUrl, formatPrice, formatWeight, SITE } from '../data/site'
+import { buildOrderWhatsAppUrl, formatPrice, formatWeight } from '../data/site'
 import { getProductPath, type Product } from '../data/products'
 
 interface Props {
@@ -12,7 +12,7 @@ const { product } = Astro.props
 const path = getProductPath(product)
 const packList = product.options.map((option) => option.weight).join(' or ')
 const defaultOption = product.options[0]
-const hasMultiple = product.options.length > 1
+const displayWeight = defaultOption.weight.replace(/(\d)\s+g\b/i, '$1g')
 const initialOrderUrl = buildOrderWhatsAppUrl({
   productName: product.name,
   weight: defaultOption.weight,
@@ -21,13 +21,6 @@ const initialOrderUrl = buildOrderWhatsAppUrl({
   totalWeight: formatWeight(defaultOption.grams),
   totalAmount: defaultOption.price,
 })
-const serializedOptions = JSON.stringify(
-  product.options.map((option) => ({
-    weight: option.weight,
-    grams: option.grams,
-    price: option.price,
-  })),
-)
 ---
 
 <article
@@ -65,54 +58,10 @@ const serializedOptions = JSON.stringify(
       </a>
     </h3>
 
-    <div
-      class="mt-auto flex flex-col pt-3"
-      data-card-order
-      data-product-name={product.name}
-      data-whatsapp-number={SITE.whatsappNumber}
-      data-options={serializedOptions}
-    >
-      {hasMultiple ? (
-        <div
-          role="group"
-          aria-label={`${product.name} pack size`}
-          class="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2 sm:gap-2"
-        >
-          {product.options.map((option, index) => (
-            <button
-              type="button"
-              data-card-option
-              data-option-index={index}
-              aria-pressed={index === 0 ? 'true' : 'false'}
-              class={`flex min-h-[44px] w-full cursor-pointer flex-col items-center justify-center rounded-md border px-2 py-1.5 text-center leading-tight tabular-nums transition-colors duration-150 sm:min-h-[48px] sm:px-2.5 ${
-                index === 0
-                  ? 'border-forest bg-forest font-semibold text-white'
-                  : 'border-[#cbb78c] bg-white font-medium text-forest hover:bg-cream'
-              }`}
-            >
-              <span class="block text-[11.5px] whitespace-nowrap sm:text-[12px]">
-                {option.weight}
-              </span>
-              <span
-                class={`mt-0.5 block text-[12px] font-bold whitespace-nowrap sm:text-[12.5px] ${
-                  index === 0 ? 'text-white/95' : 'text-forest'
-                }`}
-              >
-                {formatPrice(option.price)}
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div class="flex min-h-[44px] w-full flex-col items-center justify-center rounded-md border border-forest bg-forest px-2.5 py-1.5 text-center leading-tight text-white tabular-nums sm:min-h-[48px]">
-          <span class="block text-[11.5px] font-medium whitespace-nowrap text-white/90 sm:text-[12px]">
-            {defaultOption.weight}
-          </span>
-          <span class="mt-0.5 block text-[12.5px] font-bold whitespace-nowrap text-white sm:text-[13px]">
-            {formatPrice(defaultOption.price)}
-          </span>
-        </div>
-      )}
+    <div class="mt-auto flex flex-col pt-2.5 sm:pt-3">
+      <p class="text-[13.5px] leading-snug font-semibold text-forest tabular-nums sm:text-[14.5px]">
+        {displayWeight} - {formatPrice(defaultOption.price)}
+      </p>
 
       <div class="mt-2.5 grid gap-1.5 sm:mt-3 sm:gap-2">
         <OrderLink
@@ -120,7 +69,6 @@ const serializedOptions = JSON.stringify(
           product={product.name}
           weight={defaultOption.weight}
           href={initialOrderUrl}
-          dataWhatsappLink
         />
         <OrderLink variant="call" size="card" product={product.name} />
       </div>
@@ -136,79 +84,3 @@ const serializedOptions = JSON.stringify(
     </a>
   </div>
 </article>
-
-<script>
-  type CardOption = {
-    weight: string
-    grams: number
-    price: number
-  }
-
-  const ACTIVE_PILL = ['border-forest', 'bg-forest', 'font-semibold', 'text-white']
-  const INACTIVE_PILL = ['border-[#cbb78c]', 'bg-white', 'font-medium', 'text-forest', 'hover:bg-cream']
-
-  const formatPrice = (value: number) => `Rs. ${value.toLocaleString('en-PK')}`
-
-  const formatWeight = (totalGrams: number) => {
-    if (totalGrams >= 1000) {
-      const kg = totalGrams / 1000
-      return `${Number.isInteger(kg) ? kg : Number(kg.toFixed(2))} KG`
-    }
-    return totalGrams % 100 === 0 ? `${totalGrams}g` : `${totalGrams} g`
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-card-order]').forEach((container) => {
-    const buttons = container.querySelectorAll<HTMLButtonElement>('[data-card-option]')
-    const waLink = container.querySelector<HTMLAnchorElement>('[data-whatsapp-link]')
-    if (!buttons.length || !waLink) return
-
-    const productName = container.dataset.productName || ''
-    const whatsappNumber = container.dataset.whatsappNumber || ''
-    let options: CardOption[] = []
-
-    try {
-      options = JSON.parse(container.dataset.options || '[]')
-    } catch {
-      return
-    }
-
-    if (!options.length || !whatsappNumber) return
-
-    buttons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const idx = Number.parseInt(button.dataset.optionIndex || '0', 10)
-        const selected = options[idx]
-        if (!selected) return
-
-        buttons.forEach((btn, i) => {
-          const isSelected = i === idx
-          btn.setAttribute('aria-pressed', String(isSelected))
-          btn.classList.remove(...(isSelected ? INACTIVE_PILL : ACTIVE_PILL))
-          btn.classList.add(...(isSelected ? ACTIVE_PILL : INACTIVE_PILL))
-          const priceSpan = btn.querySelectorAll('span')[1]
-          if (priceSpan) {
-            priceSpan.classList.toggle('text-white/95', isSelected)
-            priceSpan.classList.toggle('text-forest', !isSelected)
-          }
-        })
-
-        const message = [
-          'Hello! I would like to place an order:',
-          `Product: ${productName}`,
-          `Weight: ${selected.weight}`,
-          'Quantity: 1',
-          `Price per unit: ${formatPrice(selected.price)}`,
-          `Total quantity: ${formatWeight(selected.grams)}`,
-          `Total amount: ${formatPrice(selected.price)}`,
-          'Please confirm availability and delivery details.',
-        ].join('\n')
-
-        waLink.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
-        waLink.setAttribute(
-          'aria-label',
-          `Order ${productName}, ${selected.weight}, on WhatsApp`,
-        )
-      })
-    })
-  })
-</script>
