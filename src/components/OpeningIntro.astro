@@ -1,0 +1,398 @@
+---
+// First-visit cinematic opening combining a realistic product photo collage (Concept B)
+// with a brushed-gold circular progress ring and 0%–100% readout (Concept A).
+// Hidden by default so crawlers, no-JS browsers, reduced-motion users, and returning
+// visitors always receive the full homepage immediately with zero delay.
+const collage = [
+  { src: '/images/chalghoza.webp', alt: '', pos: 'top-[12%] left-[5%] w-[108px] sm:top-[9%] sm:w-[155px] lg:w-[185px]', delay: '0ms' },
+  { src: '/images/almond-kernel.webp', alt: '', pos: 'top-[13%] right-[5%] w-[104px] sm:top-[11%] sm:w-[150px] lg:w-[178px]', delay: '80ms' },
+  { src: '/images/honey.webp', alt: '', pos: 'bottom-[10%] left-[6%] w-[104px] sm:w-[150px] lg:w-[178px]', delay: '140ms' },
+  { src: '/images/anjir.webp', alt: '', pos: 'bottom-[9%] right-[5%] w-[108px] sm:w-[155px] lg:w-[185px]', delay: '200ms' },
+] as const
+
+const ringRadius = 74
+const ringCircumference = (2 * Math.PI * ringRadius).toFixed(2)
+---
+
+<div
+  id="opening-intro"
+  data-opening-intro
+  role="dialog"
+  aria-modal="true"
+  aria-label="Welcome to H&R Dry Fruits"
+  aria-hidden="true"
+  class="intro-overlay"
+>
+  <!-- Focal hero photograph zooming smoothly into the homepage hero -->
+  <div class="intro-focal" aria-hidden="true">
+    <img
+      data-intro-src="/images/mixed-nuts.webp"
+      width="1536"
+      height="864"
+      alt=""
+      decoding="async"
+      fetchpriority="low"
+      class="h-full w-full object-cover object-[66%_center] lg:object-[center_54%]"
+    />
+    <div class="intro-scrim"></div>
+  </div>
+
+  <!-- Arranged realistic product collage -->
+  <div class="intro-collage" aria-hidden="true">
+    {collage.map((item, index) => (
+      <div
+        class={`intro-tile ${item.pos}`}
+        style={`--tile-delay: ${item.delay}; --tile-tilt: ${index % 2 === 0 ? '-3deg' : '3deg'};`}
+      >
+        <img
+          data-intro-src={item.src}
+          width="378"
+          height="334"
+          alt={item.alt}
+          decoding="async"
+          fetchpriority="low"
+          class="aspect-[378/334] w-full rounded-lg object-cover"
+        />
+      </div>
+    ))}
+  </div>
+
+  <!-- Skip control -->
+  <button
+    type="button"
+    data-intro-skip
+    class="intro-skip"
+    aria-label="Skip opening introduction"
+  >
+    Skip intro
+  </button>
+
+  <!-- Center circular progress ring & brand monogram -->
+  <div class="intro-center">
+    <div class="intro-ring-wrap">
+      <svg
+        class="intro-ring"
+        viewBox="0 0 164 164"
+        width="164"
+        height="164"
+        aria-hidden="true"
+      >
+        <circle
+          cx="82"
+          cy="82"
+          r={ringRadius}
+          fill="none"
+          stroke="rgba(240, 206, 130, 0.2)"
+          stroke-width="2"
+        />
+        <circle
+          data-intro-arc
+          cx="82"
+          cy="82"
+          r={ringRadius}
+          fill="none"
+          stroke="url(#intro-gold-grad)"
+          stroke-width="2.75"
+          stroke-linecap="round"
+          stroke-dasharray={ringCircumference}
+          stroke-dashoffset={ringCircumference}
+          transform="rotate(-90 82 82)"
+        />
+        <defs>
+          <linearGradient id="intro-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c9a24b" />
+            <stop offset="60%" stop-color="#f0ce82" />
+            <stop offset="100%" stop-color="#c9a24b" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="intro-brand">
+        <span class="font-display text-[32px] leading-none font-bold tracking-tight text-gold-light sm:text-[36px]">
+          H&amp;R
+        </span>
+        <span class="mt-1 text-[10px] font-semibold tracking-[0.22em] text-cream/90 uppercase">
+          Dry Fruits
+        </span>
+        <span
+          data-intro-percent
+          class="mt-2.5 text-[15px] font-semibold text-gold-light tabular-nums"
+        >
+          0%
+        </span>
+      </div>
+    </div>
+
+    <p class="mt-5 text-[11.5px] font-medium tracking-[0.2em] text-cream/80 uppercase sm:text-xs">
+      Fresh &amp; Pure · Karachi
+    </p>
+  </div>
+</div>
+
+<style is:global>
+  .intro-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    background-color: #0b261d;
+    color: #fbf7ec;
+    opacity: 0;
+    pointer-events: none;
+    place-items: center;
+    transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.intro-active .intro-overlay {
+    display: grid;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  html.intro-exiting .intro-overlay {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro-focal {
+    position: absolute;
+    inset: 0;
+    opacity: 0.24;
+    transform: scale(1.1);
+    transition:
+      transform 1900ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.intro-running .intro-focal {
+    transform: scale(1.02);
+    opacity: 0.34;
+  }
+
+  html.intro-exiting .intro-focal {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+
+  .intro-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at center,
+      rgba(11, 38, 29, 0.62) 0%,
+      rgba(11, 38, 29, 0.84) 55%,
+      rgba(8, 28, 21, 0.94) 100%
+    );
+  }
+
+  .intro-collage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .intro-tile {
+    position: absolute;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid rgba(201, 162, 75, 0.45);
+    background: rgba(15, 61, 46, 0.55);
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translateY(14px) rotate(var(--tile-tilt, 0deg)) scale(0.94);
+    transition:
+      opacity 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--tile-delay, 0ms),
+      transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) var(--tile-delay, 0ms);
+  }
+
+  html.intro-running .intro-tile {
+    opacity: 0.88;
+    transform: translateY(0) rotate(var(--tile-tilt, 0deg)) scale(1);
+  }
+
+  html.intro-exiting .intro-tile {
+    opacity: 0;
+    transform: translateY(-10px) rotate(var(--tile-tilt, 0deg)) scale(1.06);
+    transition-delay: 0ms;
+    transition-duration: 420ms;
+  }
+
+  .intro-skip {
+    position: absolute;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 2;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(240, 206, 130, 0.45);
+    background: rgba(11, 38, 29, 0.72);
+    color: #f6e4b5;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .intro-skip:hover {
+    background: rgba(201, 162, 75, 0.18);
+    border-color: #f0ce82;
+    color: #fff;
+  }
+
+  .intro-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition:
+      opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html.intro-exiting .intro-center {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .intro-ring-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 164px;
+    height: 164px;
+  }
+
+  .intro-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .intro-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (min-width: 640px) {
+    .intro-ring-wrap {
+      width: 186px;
+      height: 186px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro-overlay,
+    html.intro-active .intro-overlay {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'hr_intro_seen'
+  const root = document.documentElement
+  const overlay = document.querySelector<HTMLElement>('[data-opening-intro]')
+
+  if (overlay && root.classList.contains('intro-active')) {
+    const arc = overlay.querySelector<SVGCircleElement>('[data-intro-arc]')
+    const percentEl = overlay.querySelector<HTMLElement>('[data-intro-percent]')
+    const skipBtn = overlay.querySelector<HTMLButtonElement>('[data-intro-skip]')
+    const radius = 74
+    const circumference = 2 * Math.PI * radius
+    const durationMs = 1350
+
+    overlay.setAttribute('aria-hidden', 'false')
+
+    // Populate deferred collage/focal image sources only when intro actually plays
+    overlay.querySelectorAll<HTMLImageElement>('img[data-intro-src]').forEach((img) => {
+      const src = img.dataset.introSrc
+      if (src) img.src = src
+    })
+
+    let finished = false
+    let rafId = 0
+    let fallbackTimer = 0
+
+    const markSeen = () => {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, '1')
+      } catch {
+        // Ignore storage errors (private browsing)
+      }
+    }
+
+    const cleanup = () => {
+      root.classList.remove('intro-active', 'intro-running', 'intro-exiting')
+      overlay.setAttribute('aria-hidden', 'true')
+      overlay.remove()
+    }
+
+    const finish = (instant = false) => {
+      if (finished) return
+      finished = true
+      if (rafId) cancelAnimationFrame(rafId)
+      if (fallbackTimer) clearTimeout(fallbackTimer)
+      markSeen()
+
+      if (instant) {
+        overlay.style.transitionDuration = '220ms'
+      }
+      root.classList.add('intro-exiting')
+      window.setTimeout(cleanup, instant ? 240 : 580)
+    }
+
+    skipBtn?.addEventListener('click', () => finish(true))
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) finish(true)
+    })
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && !finished) finish(true)
+      },
+      { once: true },
+    )
+
+    // Hard safety fallback so the intro can never block access
+    fallbackTimer = window.setTimeout(() => finish(true), 3500)
+
+    requestAnimationFrame(() => {
+      root.classList.add('intro-running')
+      const startTime = performance.now()
+
+      const tick = (now: number) => {
+        if (finished) return
+        const rawProgress = Math.min((now - startTime) / durationMs, 1)
+        // Smooth cubic ease-out
+        const eased = 1 - Math.pow(1 - rawProgress, 3)
+        const percent = Math.round(eased * 100)
+
+        if (percentEl) percentEl.textContent = `${percent}%`
+        if (arc) {
+          arc.style.strokeDashoffset = String(circumference * (1 - eased))
+        }
+
+        if (rawProgress < 1) {
+          rafId = requestAnimationFrame(tick)
+        } else {
+          window.setTimeout(() => finish(false), 160)
+        }
+      }
+
+      rafId = requestAnimationFrame(tick)
+    })
+  } else if (overlay) {
+    overlay.remove()
+  }
+</script>

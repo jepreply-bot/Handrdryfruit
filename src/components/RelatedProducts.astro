@@ -14,7 +14,7 @@ const related = getRelatedProducts(product, 6)
 <section
   aria-labelledby="related-heading"
   data-related-section
-  class="border-t border-[#e9dec9] bg-[#f8f0de] py-10 sm:py-14"
+  class="overflow-x-clip border-t border-[#e9dec9] bg-[#f8f0de] py-10 sm:py-14"
 >
   <div class="container-page">
     <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -55,10 +55,10 @@ const related = getRelatedProducts(product, 6)
     <ul
       id="related-product-track"
       data-carousel-track
-      class="related-track grid snap-x snap-mandatory auto-cols-[minmax(0,72%)] grid-flow-col gap-3 overflow-x-auto px-0.5 pt-1 pb-4 sm:auto-cols-[calc((100%-1.5rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-3rem)/4)]"
+      class="related-track flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-0.5 pt-1 pb-4 sm:gap-4"
     >
       {related.map((item) => (
-        <li class="min-w-0 snap-start">
+        <li class="w-[74%] shrink-0 snap-start min-[480px]:w-[44%] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]">
           <a
             href={getProductPath(item)}
             class="group flex h-full flex-col overflow-hidden rounded-xl border border-[#e4d7bc] bg-white text-forest shadow-[0_2px_10px_#3a291008] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-6px_#2f220d1a]"

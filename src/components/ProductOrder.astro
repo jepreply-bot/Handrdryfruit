@@ -73,19 +73,21 @@ const hasMultiple = product.options.length > 1
     class={
       compact
         ? 'mt-2.5 grid gap-1.5 sm:mt-3 sm:gap-2'
-        : 'mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3'
+        : 'mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-1 xl:grid-cols-2'
     }
   >
     <OrderLink
       size={compact ? 'card' : 'default'}
       product={product.name}
       weight={defaultOption.weight}
+      class={compact ? '' : 'w-full'}
       dataWhatsappLink
     />
     <OrderLink
       variant="call"
       size={compact ? 'card' : 'default'}
       product={product.name}
+      class={compact ? '' : 'w-full'}
     />
   </div>
 </div>
