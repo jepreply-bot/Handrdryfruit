@@ -1,0 +1,10 @@
+{
+  "description": "Browse H&R Dry Fruits’ premium nuts, honey, and treats, compare prices, and order by WhatsApp or phone with convenient home delivery in Pakistan.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
