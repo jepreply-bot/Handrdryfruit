@@ -29,21 +29,23 @@ SITE_URL=https://your-production-domain.com
 ## Local Development
 
 ```bash
-npm install
-npm run dev       # Starts dev server at http://0.0.0.0:3000
-npm run build     # Builds static site + sitemap into .cloudflare/output/
-npm run preview   # Previews the built site locally
+bun install --frozen-lockfile
+bun run dev       # Starts dev server at http://0.0.0.0:3000
+bun run build     # Builds static site + sitemap into .cloudflare/output/
+bun run preview   # Previews the built site locally
 ```
 
 ## Deploy to Cloudflare Workers
 
+This project builds with **Astro 7 + `@astrojs/cloudflare` 15**, which outputs Cloudflare CLI (`cf`) Build Output at `.cloudflare/output/v1/`. Deploy with the pinned local `cf` CLI (`cf` is installed in `package.json` and locked in `bun.lock`) — do **not** use `wrangler deploy`.
+
 ### Option A: Connect GitHub Repository in Cloudflare Dashboard
 
-1. Push this repository to GitHub.
+1. Push this repository (including both `package.json` and `bun.lock`) to GitHub.
 2. In the **Cloudflare Dashboard**, go to **Workers & Pages** → **Create** → **Import a repository**.
 3. Select your GitHub repository and configure:
-   - **Build command**: `npm run build`
-   - **Deploy command**: `npx cf deploy --prebuilt`
+   - **Build command**: `bun run build`
+   - **Deploy command**: `bun run deploy:prebuilt`
    - **Environment variables**: Add `SITE_URL` with your production domain (e.g. `https://handrdryfruits.com`, no trailing slash).
    - **Node.js version**: Node 22.23.4+ (Astro 7 requirement).
 4. Click **Save and Deploy**. Every push to your main branch will automatically rebuild and deploy.
@@ -51,8 +53,8 @@ npm run preview   # Previews the built site locally
 ### Option B: Deploy from CLI
 
 ```bash
-npx cf login
-SITE_URL=https://your-production-domain.com npm run deploy
+bun run cf login
+SITE_URL=https://your-production-domain.com bun run deploy
 ```
 
 If you later add SSR routes or custom bindings (KV, D1, R2), create a `cloudflare.config.ts` using `cf/config`:
