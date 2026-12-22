@@ -45,10 +45,15 @@ const initialOrderUrl = buildOrderWhatsAppUrl({
   </a>
 
   <div class="flex grow flex-col p-2.5 sm:p-4">
-    <p class="text-[11px] font-medium tracking-[0.06em] text-[#78591f] uppercase sm:text-[11.5px]">
-      {product.category}
-    </p>
-    <h3 class="mt-0.5 font-display text-[17px] leading-[1.22] font-bold text-forest sm:text-[20px]">
+    <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1">
+      <p class="text-[10.5px] font-medium tracking-[0.05em] text-[#78591f] uppercase sm:text-[11px]">
+        {product.category}
+      </p>
+      <span class="inline-flex h-[20px] shrink-0 items-center rounded-full bg-maroon px-2 text-[10px] leading-none font-bold whitespace-nowrap text-white tabular-nums sm:h-[22px] sm:px-2.5 sm:text-[10.5px]">
+        {displayWeight} - {formatPrice(defaultOption.price)}
+      </span>
+    </div>
+    <h3 class="mt-1.5 font-display text-[17px] leading-[1.22] font-bold text-forest sm:text-[20px]">
       <a
         href={path}
         aria-label={`${product.name} (${packList}) — view details`}
@@ -58,20 +63,14 @@ const initialOrderUrl = buildOrderWhatsAppUrl({
       </a>
     </h3>
 
-    <div class="mt-auto flex flex-col pt-2.5 sm:pt-3">
-      <p class="text-[13.5px] leading-snug font-semibold text-forest tabular-nums sm:text-[14.5px]">
-        {displayWeight} - {formatPrice(defaultOption.price)}
-      </p>
-
-      <div class="mt-2.5 grid gap-1.5 sm:mt-3 sm:gap-2">
-        <OrderLink
-          size="card"
-          product={product.name}
-          weight={defaultOption.weight}
-          href={initialOrderUrl}
-        />
-        <OrderLink variant="call" size="card" product={product.name} />
-      </div>
+    <div class="mt-auto grid gap-1.5 pt-2.5 sm:gap-2 sm:pt-3">
+      <OrderLink
+        size="card"
+        product={product.name}
+        weight={defaultOption.weight}
+        href={initialOrderUrl}
+      />
+      <OrderLink variant="call" size="card" product={product.name} />
     </div>
 
     <a
