@@ -43,7 +43,7 @@ npm run preview   # Previews the built site locally
 2. In the **Cloudflare Dashboard**, go to **Workers & Pages** → **Create** → **Import a repository**.
 3. Select your GitHub repository and configure:
    - **Build command**: `npm run build`
-   - **Deploy command**: `npx cf deploy`
+   - **Deploy command**: `npx cf deploy --prebuilt`
    - **Environment variables**: Add `SITE_URL` with your production domain (e.g. `https://handrdryfruits.com`, no trailing slash).
    - **Node.js version**: Node 22.23.4+ (Astro 7 requirement).
 4. Click **Save and Deploy**. Every push to your main branch will automatically rebuild and deploy.
