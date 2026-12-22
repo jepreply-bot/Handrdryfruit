@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Icon from '../components/Icon.astro'
+import OrderLink from '../components/OrderLink.astro'
+import SectionHeading from '../components/SectionHeading.astro'
+import ProductCard from '../components/ProductCard.astro'
+import PhoneNumbers from '../components/PhoneNumbers.astro'
+import {
+  buildLocalBusinessSchema,
+  FAQS,
+  REASONS,
+  SITE,
+  TRUST_ITEMS,
+} from '../data/site'
+import {
+  buildProductSchema,
+  getProductPath,
+  PRODUCTS,
+  SPECIAL_OFFERS,
+} from '../data/products'
+
+const siteOrigin = (Astro.site?.toString() || 'https://hr-dry-fruits.example').replace(/\/+$/, '')
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildLocalBusinessSchema(siteOrigin),
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      name: SITE.name,
+      url: `${siteOrigin}/`,
+      inLanguage: SITE.lang,
+    },
+    ...PRODUCTS.map((product) => buildProductSchema(product, siteOrigin)),
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: answer,
+        },
+      })),
+    },
+  ],
+}
+---
+
+<BaseLayout
+  title={SITE.defaultTitle}
+  description={SITE.defaultDescription}
+  image={SITE.ogDefaultImage}
+  imageAlt={SITE.ogDefaultImageAlt}
+  schema={homeSchema}
+>
+  <link slot="head" rel="preload" as="image" href="/images/mixed-nuts.webp" fetchpriority="high" />
+
+  <main id="main">
+    <!-- Hero -->
+    <section aria-labelledby="hero-title" class="relative isolate overflow-hidden bg-forest text-white">
+      <img
+        src="/images/mixed-nuts.webp"
+        width="1536"
+        height="864"
+        alt="Wooden bowl filled with mixed nuts and dry fruits from H&R Dry Fruits"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-0 -z-20 h-full w-full object-cover object-[66%_center] lg:object-[center_54%]"
+      />
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0c2219f0_0%,#0c2219da_48%,#0c221966_100%)] sm:bg-[linear-gradient(90deg,#0c2219f5_0%,#0d2219e8_32%,#142319b0_52%,#1f23182e_72%,#211e1508_100%)]"
+      ></div>
+
+      <div class="container-page flex min-h-[390px] items-center py-12 sm:min-h-[465px] sm:py-16 lg:min-h-[515px]">
+        <div class="max-w-[650px]">
+          <p class="mb-4 inline-flex items-center gap-2 text-[12px] font-bold tracking-[0.14em] text-[#f5d894] uppercase sm:mb-5 sm:text-[12.5px]">
+            <Icon name="leaf" class="size-4 shrink-0" />
+            <span>Fresh &amp; Pure</span>
+            <span aria-hidden="true">·</span>
+            <span>Best Quality</span>
+          </p>
+
+          <h1
+            id="hero-title"
+            class="font-display text-[clamp(2.2rem,5.8vw,4.35rem)] leading-[1.07] font-bold tracking-[-0.025em]"
+          >
+            Premium Dry Fruits,<br class="hidden sm:block" />{' '}
+            <span class="text-gold-light">100% Pure &amp; Fresh</span>
+          </h1>
+
+          <p class="mt-4 max-w-[465px] text-[15px] leading-relaxed text-[#fff5e4]/95 sm:mt-5 sm:text-[17.5px]">
+            Chalghoza, almonds, walnuts, cashews, Hunzai Chocolate Khilawo, pure honey and more, delivered to your door.
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+            <OrderLink />
+            <OrderLink variant="call" tone="dark" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Strip -->
+    <section aria-label="Service highlights" class="border-b border-[#e8dcc4] bg-gold-soft">
+      <ul class="container-page grid grid-cols-2 gap-x-3 gap-y-4 py-4 sm:py-5 md:grid-cols-4 md:gap-x-5 md:py-6">
+        {TRUST_ITEMS.map((item) => (
+          <li class="flex items-center gap-2.5 sm:gap-3 md:border-r md:border-[#ddccaa] md:pr-4 md:last:border-r-0 md:last:pr-0">
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#eee0be] text-forest [--icon-bg:#eee0be] sm:size-11">
+              <Icon name={item.icon} class="size-[18px] sm:size-[22px]" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-[13px] leading-tight font-bold text-forest sm:text-[14px]">
+                {item.title}
+              </p>
+              <p class="mt-0.5 hidden text-[13px] leading-tight text-[#534938] sm:block">
+                {item.copy}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Special Offers -->
+    <section id="offers" aria-labelledby="offers-heading" class="container-page scroll-mt-24 py-10 sm:py-14">
+      <SectionHeading id="offers-heading" kicker="A little extra" title="Special Offers" />
+      <div class="grid gap-3.5 sm:gap-5 md:grid-cols-2">
+        {SPECIAL_OFFERS.map((product) => (
+          <article class="group relative isolate flex min-h-[132px] items-center gap-3.5 overflow-hidden rounded-xl border border-[#dfc78b] bg-[#f4e8cb] p-3.5 shadow-[0_2px_10px_#4c331308] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-6px_#4c331318] sm:min-h-[158px] sm:gap-5 sm:p-5">
+            <img
+              src={product.image}
+              width={product.width}
+              height={product.height}
+              alt={`${product.alt} — H&R Dry Fruits special offer`}
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-y-0 right-0 -z-20 h-full w-[52%] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#f4e8cb_46%,#f4e8cbf0_60%,#f4e8cb18_100%)]"
+            ></div>
+
+            <div class="relative grid size-[64px] shrink-0 place-content-center rounded-full border-2 border-[#9d6d20] bg-[linear-gradient(140deg,#ffe9a6,#d5a241_70%,#ffe09a)] text-center text-[#38280e] shadow-[0_3px_8px_#69451138] before:absolute before:inset-1 before:rounded-full before:border before:border-dashed before:border-[#765020] sm:size-[84px]">
+              <span class="font-display text-[21px] leading-none font-bold sm:text-[28px]">10%</span>
+              <span class="mt-0.5 text-[10px] leading-none font-bold tracking-[0.14em] uppercase sm:mt-1 sm:text-[11px]">
+                Off
+              </span>
+            </div>
+
+            <div class="min-w-0 pr-2">
+              <h3 class="max-w-[215px] font-display text-[19px] leading-tight font-bold text-forest sm:text-[24px]">
+                <span class="sr-only">10% off on </span>
+                {product.name}
+              </h3>
+              <a
+                href={getProductPath(product)}
+                class="mt-1 inline-flex min-h-[38px] items-center gap-1.5 text-[13.5px] font-bold text-forest underline-offset-4 transition-colors hover:text-maroon hover:underline sm:text-[14px]"
+              >
+                <span>View offer</span>
+                <Icon name="arrow" class="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Products / Price List -->
+    <section
+      id="products"
+      aria-labelledby="products-heading"
+      class="scroll-mt-20 border-y border-[#e9dec9] bg-[#f8f0de] py-10 sm:py-16"
+    >
+      <div class="container-page">
+        <SectionHeading
+          id="products-heading"
+          kicker="The H&R collection"
+          title="Our Price List"
+          description="Choose your favourites and order directly on WhatsApp or by phone."
+        />
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          {PRODUCTS.map((product) => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose H&R -->
+    <section id="why-us" aria-labelledby="why-us-heading" class="container-page scroll-mt-20 py-10 sm:py-16">
+      <SectionHeading id="why-us-heading" kicker="The H&R difference" title="Why Choose H&R?" />
+      <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {REASONS.map((item) => (
+          <article class="rounded-xl border border-[#e7dbc2] bg-white p-4 shadow-[0_2px_10px_#3a291008] sm:p-5">
+            <div class="mb-3 grid size-10 place-items-center rounded-full bg-[#f4e8cc] text-forest [--icon-bg:#f4e8cc] sm:size-11">
+              <Icon name={item.icon} class="size-5" />
+            </div>
+            <h3 class="font-display text-[17px] leading-snug font-bold text-forest sm:text-[20px]">
+              {item.title}
+            </h3>
+            <p class="mt-1.5 text-[13.5px] leading-relaxed text-muted sm:mt-2 sm:text-[14.5px]">
+              {item.copy}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section
+      id="faq"
+      aria-labelledby="faq-heading"
+      class="scroll-mt-20 border-y border-[#e9dec9] bg-[#f8f0de] py-10 sm:py-16"
+    >
+      <div class="container-page">
+        <SectionHeading id="faq-heading" kicker="Good to know" title="Frequently Asked Questions" />
+        <div class="mx-auto grid max-w-3xl gap-2.5 sm:gap-3">
+          {FAQS.map(({ question, answer }) => (
+            <details class="group rounded-xl border border-[#e5d5b7] bg-white transition-colors open:border-[#ccb37d]">
+              <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-[14.5px] font-bold text-forest sm:px-5 sm:text-[15.5px]">
+                <span>{question}</span>
+                <Icon
+                  name="chevron"
+                  class="size-5 shrink-0 text-[#78591f] transition-transform duration-150 group-open:rotate-180"
+                />
+              </summary>
+              <p class="px-4 pb-4 text-[14px] leading-relaxed text-muted sm:px-5 sm:text-[15px]">
+                {answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" aria-labelledby="contact-heading" class="container-page scroll-mt-20 py-10 sm:py-16">
+      <div class="grid gap-6 rounded-2xl border border-[#9d823f]/80 bg-forest px-5 py-8 text-cream shadow-[0_12px_30px_-10px_#0b261c40] sm:px-10 sm:py-10 lg:grid-cols-[1fr_auto] lg:items-center lg:px-12">
+        <div>
+          <p class="mb-2 text-[11px] font-bold tracking-[0.16em] text-[#e9cb89] uppercase sm:text-xs">
+            Get in touch
+          </p>
+          <h2
+            id="contact-heading"
+            class="font-display text-[30px] leading-[1.15] font-bold sm:text-[42px]"
+          >
+            Contact H&amp;R Dry Fruits
+          </h2>
+          <p class="mt-2.5 text-[15px] text-cream/95 sm:text-base">Home Delivery Available</p>
+          <p class="mt-1.5 flex items-center gap-2 text-[14px] text-cream/90">
+            <Icon name="pin" class="size-[18px] shrink-0 text-[#e8cb88]" />
+            <span>{SITE.locationName}</span>
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <OrderLink />
+            <OrderLink variant="call" tone="dark" />
+          </div>
+        </div>
+
+        <address class="border-t border-[#daba72]/35 pt-4 text-sm not-italic lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          <p class="mb-1 text-[13px] font-bold tracking-[0.06em] text-[#f4d791] uppercase">
+            Call to order
+          </p>
+          <PhoneNumbers />
+        </address>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,61 @@
+---
+import Icon from './Icon.astro'
+import ProductOrder from './ProductOrder.astro'
+import { getProductPath, type Product } from '../data/products'
+
+interface Props {
+  product: Product
+}
+
+const { product } = Astro.props
+const path = getProductPath(product)
+const packList = product.options.map((option) => option.weight).join(' or ')
+---
+
+<article
+  id={product.id}
+  class="group flex scroll-mt-24 flex-col overflow-hidden rounded-xl border border-[#e7dbc2] bg-white shadow-[0_2px_10px_#3a291008] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_#2f220d1a]"
+>
+  <a href={path} class="relative block overflow-hidden bg-[#efe4ce]" tabindex="-1" aria-hidden="true">
+    <img
+      src={product.image}
+      width={product.width}
+      height={product.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="aspect-[378/334] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+    />
+    {product.offer && (
+      <span class="absolute top-2 left-2 rounded-md bg-maroon px-2 py-0.5 text-[10.5px] font-bold tracking-[0.04em] text-white uppercase shadow-sm sm:top-2.5 sm:left-2.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
+        10% Off
+      </span>
+    )}
+  </a>
+
+  <div class="flex grow flex-col p-2.5 sm:p-4">
+    <p class="text-[11px] font-medium tracking-[0.06em] text-[#78591f] uppercase sm:text-[11.5px]">
+      {product.category}
+    </p>
+    <h3 class="mt-0.5 font-display text-[17px] leading-[1.22] font-bold text-forest sm:text-[20px]">
+      <a
+        href={path}
+        aria-label={`${product.name} (${packList}) — view details`}
+        class="underline-offset-4 transition-colors hover:text-maroon hover:underline"
+      >
+        {product.name}
+      </a>
+    </h3>
+
+    <ProductOrder product={product} compact />
+
+    <a
+      href={path}
+      aria-label={`View details for ${product.name}`}
+      class="mt-1.5 inline-flex min-h-[34px] items-center justify-center gap-1.5 text-[12.5px] font-semibold text-forest underline-offset-4 transition-colors hover:text-maroon hover:underline sm:mt-2 sm:min-h-[36px] sm:text-[13.5px]"
+    >
+      <span>View details</span>
+      <Icon name="arrow" class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 sm:size-4" />
+    </a>
+  </div>
+</article>

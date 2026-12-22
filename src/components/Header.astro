@@ -1,0 +1,114 @@
+---
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import OrderLink from './OrderLink.astro'
+import { NAV_LINKS } from '../data/site'
+---
+
+<div
+  id="top"
+  class="bg-[#dfbc6b] px-3 py-1.5 text-center text-[12.5px] leading-snug font-semibold text-[#272014] sm:px-4 sm:py-2 sm:text-[13.5px]"
+>
+  <span class="inline-flex items-center justify-center gap-2">
+    <Icon name="truck" class="hidden size-4 shrink-0 sm:block" />
+    <span>Home Delivery Available</span>
+    <span aria-hidden="true" class="text-[#725422]">|</span>
+    <span>Call or WhatsApp to Order</span>
+  </span>
+</div>
+
+<header
+  data-site-header
+  class="sticky top-0 z-30 border-b border-white/10 bg-forest text-white shadow-[0_3px_14px_#0d1e152e]"
+>
+  <div class="container-page flex min-h-[64px] items-center justify-between gap-3 sm:min-h-[72px] lg:min-h-[78px] lg:gap-8">
+    <Logo compact />
+
+    <nav
+      aria-label="Main navigation"
+      id="main-navigation"
+      data-mobile-nav
+      class="absolute inset-x-0 top-full hidden flex-col gap-0.5 border-t border-white/15 bg-forest px-4 py-3 shadow-xl lg:static lg:flex lg:flex-row lg:items-center lg:gap-7 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+    >
+      {NAV_LINKS.map(({ label, href }) => (
+        <a
+          href={href}
+          data-nav-link
+          class="relative flex min-h-[44px] shrink-0 items-center rounded-md px-2 text-[14.5px] font-medium whitespace-nowrap text-cream transition-colors hover:bg-white/10 hover:text-[#f4d48f] lg:min-h-[40px] lg:rounded-none lg:px-0 lg:text-[14px] lg:hover:bg-transparent lg:after:absolute lg:after:right-0 lg:after:bottom-1.5 lg:after:left-0 lg:after:h-[1.5px] lg:after:origin-left lg:after:scale-x-0 lg:after:bg-gold-light lg:after:transition-transform lg:after:duration-150 lg:hover:after:scale-x-100"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <OrderLink size="header" />
+      <button
+        id="menu-toggle"
+        data-menu-toggle
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="main-navigation"
+        class="grid size-[38px] shrink-0 place-items-center rounded-lg border border-white/30 text-white transition-colors hover:bg-white/10 sm:size-[42px] lg:hidden"
+      >
+        <span data-icon-open class="grid place-items-center">
+          <Icon name="menu" class="size-5" />
+        </span>
+        <span data-icon-close class="hidden place-items-center">
+          <Icon name="close" class="size-5" />
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]')
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]')
+  const nav = header?.querySelector<HTMLElement>('[data-mobile-nav]')
+  const openIcon = toggle?.querySelector<HTMLElement>('[data-icon-open]')
+  const closeIcon = toggle?.querySelector<HTMLElement>('[data-icon-close]')
+
+  if (header && toggle && nav && openIcon && closeIcon) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('hidden', !open)
+      nav.classList.toggle('flex', open)
+      toggle.setAttribute('aria-expanded', String(open))
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+      openIcon.classList.toggle('hidden', open)
+      closeIcon.classList.toggle('hidden', !open)
+    }
+
+    toggle.addEventListener('click', () => {
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true'
+      setOpen(!isExpanded)
+    })
+
+    nav.querySelectorAll('[data-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false))
+    })
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false)
+        toggle.focus()
+      }
+    })
+
+    document.addEventListener('click', (event) => {
+      if (
+        toggle.getAttribute('aria-expanded') === 'true' &&
+        event.target instanceof Node &&
+        !header.contains(event.target)
+      ) {
+        setOpen(false)
+      }
+    })
+
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    desktopQuery.addEventListener('change', (event) => {
+      if (event.matches) setOpen(false)
+    })
+  }
+</script>

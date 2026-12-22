@@ -1,0 +1,40 @@
+---
+interface Props {
+  showTagline?: boolean
+  compact?: boolean
+}
+
+const { showTagline = true, compact = false } = Astro.props
+---
+
+<a
+  href="/#top"
+  aria-label="H&R Dry Fruits home"
+  class="inline-flex min-h-[42px] shrink-0 items-center gap-2.5 whitespace-nowrap sm:gap-3"
+>
+  <span
+    class={`grid content-center rounded border border-gold/75 text-center text-gold transition-colors hover:border-gold-light ${
+      compact
+        ? 'min-h-[44px] min-w-[56px] px-1.5 sm:min-h-[50px] sm:min-w-[64px]'
+        : 'min-h-[50px] min-w-[64px] px-2'
+    }`}
+  >
+    <span
+      class={`font-display leading-[1.02] font-bold tracking-tight ${
+        compact ? 'text-[22px] sm:text-[25px]' : 'text-[26px]'
+      }`}
+    >
+      H&amp;R
+    </span>
+    <span class="text-[9.5px] leading-tight font-semibold tracking-[0.08em] uppercase sm:text-[10.5px]">
+      Dry Fruits
+    </span>
+  </span>
+  {showTagline && (
+    <span class="hidden text-[13px] leading-snug text-cream sm:block">
+      Fresh &amp; Pure<span class="sr-only"> - </span>
+      <br />
+      <span class="text-[#e8cd8d]">Best Quality</span>
+    </span>
+  )}
+</a>

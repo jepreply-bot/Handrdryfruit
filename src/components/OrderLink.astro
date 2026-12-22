@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro'
+import { buildWhatsAppUrl, SITE } from '../data/site'
+
+interface Props {
+  variant?: 'whatsapp' | 'call'
+  size?: 'header' | 'card' | 'default'
+  tone?: 'light' | 'dark'
+  product?: string
+  weight?: string
+  class?: string
+  dataWhatsappLink?: boolean
+}
+
+const {
+  variant = 'whatsapp',
+  size = 'default',
+  tone = 'light',
+  product,
+  weight,
+  class: extraClass = '',
+  dataWhatsappLink = false,
+} = Astro.props
+
+const isCall = variant === 'call'
+const href = isCall ? `tel:${SITE.phone}` : buildWhatsAppUrl(product, weight)
+const ariaLabel = product
+  ? isCall
+    ? `Call us to order ${product}`
+    : `Order ${product}, ${weight}, on WhatsApp`
+  : undefined
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  header: 'min-h-[38px] gap-1.5 px-3 py-1.5 text-[13px] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm',
+  card: 'min-h-[38px] gap-1.5 px-2.5 py-2 text-[12px] sm:min-h-[40px] sm:gap-2 sm:px-3 sm:py-2 sm:text-[13px]',
+  default: 'min-h-[42px] gap-2 px-4 py-2.5 text-[14px] sm:min-h-[46px] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[15px]',
+}
+
+const variantClasses = isCall
+  ? tone === 'dark'
+    ? 'border-gold/90 bg-transparent text-[#ffe3a6] hover:bg-white/10 active:bg-white/15'
+    : 'border-gold bg-transparent text-forest hover:bg-[#faf0d9] active:bg-[#f2e2be]'
+  : 'border-transparent bg-whatsapp text-[#09291c] hover:bg-whatsapp-hover active:bg-[#1ec45c]'
+
+const iconClasses: Record<NonNullable<Props['size']>, string> = {
+  header: 'size-[16px] shrink-0 sm:size-[17px]',
+  card: 'size-[15px] shrink-0 sm:size-[16px]',
+  default: 'size-[17px] shrink-0 sm:size-[18px]',
+}
+---
+
+<a
+  href={href}
+  target={isCall ? undefined : '_blank'}
+  rel={isCall ? undefined : 'noopener noreferrer'}
+  aria-label={ariaLabel}
+  data-whatsapp-link={dataWhatsappLink ? '' : undefined}
+  data-product-name={dataWhatsappLink && product ? product : undefined}
+  class={`inline-flex shrink-0 items-center justify-center rounded-lg border font-bold leading-none whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ${sizeClasses[size]} ${variantClasses} ${extraClass}`}
+>
+  <Icon name={isCall ? 'phone' : 'whatsapp'} class={iconClasses[size]} />
+  {isCall ? (
+    <span>Call Us</span>
+  ) : size === 'header' ? (
+    <>
+      <span class="sm:hidden">WhatsApp</span>
+      <span class="hidden sm:inline">Order on WhatsApp</span>
+    </>
+  ) : size === 'card' ? (
+    <>
+      <span class="sm:hidden">WhatsApp</span>
+      <span class="hidden sm:inline">Order on WhatsApp</span>
+    </>
+  ) : (
+    <span>Order on WhatsApp</span>
+  )}
+</a>

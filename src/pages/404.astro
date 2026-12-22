@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import OrderLink from '../components/OrderLink.astro'
+import { SITE } from '../data/site'
+---
+
+<BaseLayout
+  title={`Page Not Found | ${SITE.name}`}
+  description="The page you were looking for could not be found. Browse our full price list of fresh dry fruits, honey, and nuts."
+  noindex
+>
+  <main id="main" class="container-page py-16 text-center sm:py-24">
+    <p class="text-xs font-bold tracking-[0.16em] text-[#78591f] uppercase">404</p>
+    <h1 class="mt-2 font-display text-[32px] leading-tight font-bold text-forest sm:text-[46px]">
+      Page not found
+    </h1>
+    <p class="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-muted">
+      We couldn’t find that page. Browse all our dry fruits, honey, and specialty packs or message us directly on WhatsApp.
+    </p>
+    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/#products"
+        class="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-forest px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-forest-dark sm:min-h-[46px] sm:text-[15px]"
+      >
+        Browse all products
+      </a>
+      <OrderLink />
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro'
+import { formatPrice } from '../data/site'
+import { getProductPath, getRelatedProducts, type Product } from '../data/products'
+
+interface Props {
+  product: Product
+}
+
+const { product } = Astro.props
+const related = getRelatedProducts(product, 6)
+---
+
+<section
+  aria-labelledby="related-heading"
+  data-related-section
+  class="border-t border-[#e9dec9] bg-[#f8f0de] py-10 sm:py-14"
+>
+  <div class="container-page">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-[11px] font-bold tracking-[0.16em] text-[#78591f] uppercase sm:text-xs">
+          Explore the collection
+        </p>
+        <h2
+          id="related-heading"
+          class="mt-1 font-display text-[28px] leading-tight font-bold text-forest sm:text-[38px]"
+        >
+          You might also like
+        </h2>
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          data-carousel-prev
+          aria-label="Previous related products"
+          aria-controls="related-product-track"
+          disabled
+          class="grid size-10 cursor-pointer place-items-center rounded-full border border-[#ab914d] bg-white text-forest transition-colors hover:bg-forest hover:text-white disabled:cursor-default disabled:border-[#d7c6a0] disabled:bg-[#ebdfc3] disabled:text-[#716249] sm:size-11"
+        >
+          <Icon name="arrow" class="size-4 rotate-180 sm:size-5" />
+        </button>
+        <button
+          type="button"
+          data-carousel-next
+          aria-label="Next related products"
+          aria-controls="related-product-track"
+          class="grid size-10 cursor-pointer place-items-center rounded-full border border-[#ab914d] bg-white text-forest transition-colors hover:bg-forest hover:text-white disabled:cursor-default disabled:border-[#d7c6a0] disabled:bg-[#ebdfc3] disabled:text-[#716249] sm:size-11"
+        >
+          <Icon name="arrow" class="size-4 sm:size-5" />
+        </button>
+      </div>
+    </div>
+
+    <ul
+      id="related-product-track"
+      data-carousel-track
+      class="related-track grid snap-x snap-mandatory auto-cols-[minmax(0,72%)] grid-flow-col gap-3 overflow-x-auto px-0.5 pt-1 pb-4 sm:auto-cols-[calc((100%-1.5rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-3rem)/4)]"
+    >
+      {related.map((item) => (
+        <li class="min-w-0 snap-start">
+          <a
+            href={getProductPath(item)}
+            class="group flex h-full flex-col overflow-hidden rounded-xl border border-[#e4d7bc] bg-white text-forest shadow-[0_2px_10px_#3a291008] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-6px_#2f220d1a]"
+          >
+            <div class="overflow-hidden bg-[#efe4ce]">
+              <img
+                src={item.image}
+                width={item.width}
+                height={item.height}
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+                class="aspect-[378/334] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div class="flex grow flex-col p-3.5 sm:p-4">
+              <p class="text-[11px] font-medium tracking-[0.06em] text-[#78591f] uppercase">
+                {item.category}
+              </p>
+              <h3 class="mt-0.5 font-display text-[17px] leading-tight font-bold underline-offset-4 group-hover:underline sm:text-[19px]">
+                {item.name}
+              </h3>
+              <p class="mt-1.5 text-[13.5px] text-muted tabular-nums">
+                {item.options.length > 1 ? 'From ' : `${item.options[0].weight} · `}
+                {formatPrice(item.options[0].price)}
+              </p>
+              <span class="mt-auto inline-flex items-center gap-1.5 pt-3 text-[13.5px] font-bold">
+                View product
+                <Icon name="arrow" class="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+              </span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-related-section]').forEach((section) => {
+    const track = section.querySelector<HTMLElement>('[data-carousel-track]')
+    const prev = section.querySelector<HTMLButtonElement>('[data-carousel-prev]')
+    const next = section.querySelector<HTMLButtonElement>('[data-carousel-next]')
+
+    if (!track || !prev || !next) return
+
+    const updateEdges = () => {
+      prev.disabled = track.scrollLeft < 2
+      next.disabled = track.scrollWidth - track.clientWidth - track.scrollLeft < 2
+    }
+
+    const slide = (direction: number) => {
+      const first = track.children[0] as HTMLElement | undefined
+      const second = track.children[1] as HTMLElement | undefined
+      if (!first || !second) return
+      const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth'
+      track.scrollBy({ left: direction * step, behavior })
+    }
+
+    prev.addEventListener('click', () => slide(-1))
+    next.addEventListener('click', () => slide(1))
+    track.addEventListener('scroll', updateEdges, { passive: true })
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateEdges)
+      observer.observe(track)
+    }
+
+    updateEdges()
+  })
+</script>

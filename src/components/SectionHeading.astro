@@ -1,0 +1,29 @@
+---
+interface Props {
+  kicker: string
+  title: string
+  description?: string
+  id?: string
+}
+
+const { kicker, title, description, id } = Astro.props
+---
+
+<div class="mx-auto mb-7 max-w-xl text-center sm:mb-10">
+  <div class="mb-2 flex items-center justify-center gap-2.5 text-[11px] font-bold tracking-[0.16em] text-[#78591f] uppercase sm:text-xs">
+    <span class="h-px w-6 bg-gold" aria-hidden="true"></span>
+    <span>{kicker}</span>
+    <span class="h-px w-6 bg-gold" aria-hidden="true"></span>
+  </div>
+  <h2
+    id={id}
+    class="font-display text-[30px] leading-[1.15] font-bold tracking-[-0.015em] text-forest sm:text-[40px]"
+  >
+    {title}
+  </h2>
+  {description && (
+    <p class="mt-2.5 text-[14.5px] leading-relaxed text-muted sm:mt-3 sm:text-[15.5px]">
+      {description}
+    </p>
+  )}
+</div>

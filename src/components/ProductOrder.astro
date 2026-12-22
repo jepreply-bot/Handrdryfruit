@@ -1,0 +1,131 @@
+---
+import OrderLink from './OrderLink.astro'
+import { formatPrice } from '../data/site'
+import type { Product } from '../data/products'
+
+interface Props {
+  product: Product
+  compact?: boolean
+}
+
+const { product, compact = false } = Astro.props
+const defaultOption = product.options[0]
+const hasMultiple = product.options.length > 1
+---
+
+<div class="flex grow flex-col" data-product-order>
+  {!compact && (
+    <p class="text-[13.5px] font-semibold text-forest">Select pack size</p>
+  )}
+
+  {hasMultiple ? (
+    <div
+      role="group"
+      aria-label={`${product.name} pack size`}
+      data-pack-group
+      class={`flex flex-wrap gap-1.5 ${compact ? 'mt-1.5' : 'mt-2.5 gap-2'}`}
+    >
+      {product.options.map((option, index) => (
+        <button
+          type="button"
+          data-pack-option
+          data-weight={option.weight}
+          data-price={formatPrice(option.price)}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+          class={`cursor-pointer rounded-md border text-left leading-tight tabular-nums transition-colors duration-150 ${
+            compact
+              ? 'min-h-[38px] px-2 py-1 text-[12px] sm:min-h-[42px] sm:px-2.5 sm:py-1.5 sm:text-[12.5px]'
+              : 'min-h-[44px] px-3.5 py-2 text-[13.5px]'
+          } ${
+            index === 0
+              ? 'border-forest bg-forest font-semibold text-white'
+              : 'border-[#cbb78c] bg-white text-forest hover:bg-cream'
+          }`}
+        >
+          <span class="block whitespace-nowrap">{option.weight}</span>
+          <span class={`block whitespace-nowrap ${index === 0 ? 'text-white/90' : 'text-muted'}`}>
+            {formatPrice(option.price)}
+          </span>
+        </button>
+      ))}
+    </div>
+  ) : (
+    <p class={`${compact ? 'mt-1 text-[12.5px] sm:text-[13.5px]' : 'mt-1.5 text-[14.5px]'} text-muted`}>
+      {defaultOption.weight} pack
+    </p>
+  )}
+
+  <div class={`${compact ? 'mt-auto pt-2.5 sm:pt-3' : 'mt-4 pt-1'}`}>
+    <span
+      aria-live="polite"
+      data-price-display
+      class={`inline-flex items-center rounded-md bg-maroon font-bold text-white tabular-nums ${
+        compact
+          ? 'px-2.5 py-1 text-[13px] leading-tight sm:px-3 sm:py-1.5 sm:text-[14px]'
+          : 'px-3.5 py-1.5 text-[16px] leading-tight sm:text-[18px]'
+      }`}
+    >
+      {formatPrice(defaultOption.price)}
+    </span>
+  </div>
+
+  <div
+    class={
+      compact
+        ? 'mt-2.5 grid gap-1.5 sm:mt-3 sm:gap-2'
+        : 'mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3'
+    }
+  >
+    <OrderLink
+      size={compact ? 'card' : 'default'}
+      product={product.name}
+      weight={defaultOption.weight}
+      dataWhatsappLink
+    />
+    <OrderLink
+      variant="call"
+      size={compact ? 'card' : 'default'}
+      product={product.name}
+    />
+  </div>
+</div>
+
+<script>
+  const ACTIVE_BTN = ['border-forest', 'bg-forest', 'font-semibold', 'text-white']
+  const INACTIVE_BTN = ['border-[#cbb78c]', 'bg-white', 'text-forest', 'hover:bg-cream']
+
+  document.querySelectorAll<HTMLElement>('[data-product-order]').forEach((container) => {
+    const buttons = container.querySelectorAll<HTMLButtonElement>('[data-pack-option]')
+    const priceDisplay = container.querySelector<HTMLElement>('[data-price-display]')
+    const waLink = container.querySelector<HTMLAnchorElement>('[data-whatsapp-link]')
+
+    if (!buttons.length || !priceDisplay || !waLink) return
+
+    const productName = waLink.dataset.productName || ''
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const selectedWeight = button.dataset.weight || ''
+        const selectedPrice = button.dataset.price || ''
+
+        buttons.forEach((btn) => {
+          const isSelected = btn === button
+          btn.setAttribute('aria-pressed', String(isSelected))
+          btn.classList.remove(...(isSelected ? INACTIVE_BTN : ACTIVE_BTN))
+          btn.classList.add(...(isSelected ? ACTIVE_BTN : INACTIVE_BTN))
+          const priceSpan = btn.querySelectorAll('span')[1]
+          if (priceSpan) {
+            priceSpan.classList.toggle('text-white/90', isSelected)
+            priceSpan.classList.toggle('text-muted', !isSelected)
+          }
+        })
+
+        priceDisplay.textContent = selectedPrice
+
+        const message = `Hi H&R Dry Fruits, I want to order ${productName} (${selectedWeight}).`
+        waLink.href = `https://wa.me/923152183246?text=${encodeURIComponent(message)}`
+        waLink.setAttribute('aria-label', `Order ${productName}, ${selectedWeight}, on WhatsApp`)
+      })
+    })
+  })
+</script>

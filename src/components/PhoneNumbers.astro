@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro'
+import { SITE } from '../data/site'
+
+const numbers = [
+  { href: `tel:${SITE.phone}`, label: SITE.phoneLabel },
+  { href: `tel:${SITE.secondaryPhone}`, label: SITE.secondaryPhoneLabel },
+] as const
+---
+
+<ul class="space-y-0.5">
+  {numbers.map(({ href, label }) => (
+    <li>
+      <a
+        href={href}
+        class="inline-flex min-h-[42px] items-center gap-2.5 text-[15px] font-semibold text-cream tabular-nums underline-offset-4 transition-colors hover:text-[#f4d791] hover:underline"
+      >
+        <Icon name="phone" class="size-4 shrink-0 text-[#e8cb88]" />
+        {label}
+      </a>
+    </li>
+  ))}
+</ul>

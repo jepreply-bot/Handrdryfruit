@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://hr-dry-fruits.example/sitemap.xml
