@@ -11,15 +11,22 @@ interface Props {
 const { product } = Astro.props
 const path = getProductPath(product)
 const packList = product.options.map((option) => option.weight).join(' or ')
-const defaultOption = product.options[0]
-const displayWeight = defaultOption.weight.replace(/(\d)\s+g\b/i, '$1g')
+const cardOption =
+  product.options.find((option) => option.grams === 1000) ?? product.options[0]
+const unitSuffix =
+  product.id === 'salajeet'
+    ? '10 grams'
+    : product.id === 'chalghoza'
+      ? '500 g'
+      : 'kg'
+const cardPriceLabel = `${formatPrice(cardOption.originalPrice)}/${unitSuffix}`
 const initialOrderUrl = buildOrderWhatsAppUrl({
   productName: product.name,
-  weight: defaultOption.weight,
+  weight: cardOption.weight,
   quantity: 1,
-  unitPrice: defaultOption.price,
-  totalWeight: formatWeight(defaultOption.grams),
-  totalAmount: defaultOption.price,
+  unitPrice: cardOption.originalPrice,
+  totalWeight: formatWeight(cardOption.grams),
+  totalAmount: cardOption.originalPrice,
 })
 ---
 
@@ -50,7 +57,7 @@ const initialOrderUrl = buildOrderWhatsAppUrl({
         {product.category}
       </p>
       <span class="inline-flex h-[20px] shrink-0 items-center rounded-full bg-maroon px-2 text-[10px] leading-none font-bold whitespace-nowrap text-white tabular-nums sm:h-[22px] sm:px-2.5 sm:text-[10.5px]">
-        {displayWeight} - {formatPrice(defaultOption.price)}
+        {cardPriceLabel}
       </span>
     </div>
     <h3 class="mt-1.5 font-display text-[17px] leading-[1.22] font-bold text-forest sm:text-[20px]">
@@ -67,7 +74,7 @@ const initialOrderUrl = buildOrderWhatsAppUrl({
       <OrderLink
         size="card"
         product={product.name}
-        weight={defaultOption.weight}
+        weight={cardOption.weight}
         href={initialOrderUrl}
       />
       <OrderLink variant="call" size="card" product={product.name} />
