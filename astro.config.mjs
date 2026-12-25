@@ -17,18 +17,18 @@ function resolveSiteUrl() {
       // Ignore invalid env value and fall through
     }
   }
-  return 'https://handr.dryfruit.workers.dev'
+  return 'https://hrdryfruits.com'
 }
 
-// This site is 100% static (no SSR routes or Cloudflare runtime bindings).
-// Attaching @astrojs/cloudflare on build generates Cloudflare Workers Static Assets
-// output (.cloudflare/output/), while keeping `astro dev` pure Node-based so it runs
-// cleanly in sandboxes where workerd cannot execute.
+// Pages are explicitly prerendered (`export const prerender = true`), while
+// `output: 'server'` ensures @astrojs/cloudflare bundles `src/worker.ts` so the
+// hostname-level 301 redirect runs before static assets are served.
+// Keep `astro dev` pure Node-based so it runs cleanly in sandboxes where workerd cannot execute.
 const isDevOrPreview = process.argv.includes('dev') || process.argv.includes('preview')
 
 export default defineConfig({
   site: resolveSiteUrl(),
-  output: 'static',
+  output: 'server',
   trailingSlash: 'always',
   session: false,
   ...(isDevOrPreview
@@ -37,6 +37,7 @@ export default defineConfig({
         adapter: cloudflare({
           imageService: 'passthrough',
           prerenderEnvironment: 'node',
+          types: { includeRuntime: false },
         }),
       }),
   integrations: [

@@ -12,6 +12,8 @@ import {
   type Product,
 } from '../../data/products'
 
+export const prerender = true
+
 export function getStaticPaths() {
   return PRODUCTS.map((product) => ({
     params: { slug: product.slug },
@@ -24,7 +26,7 @@ interface Props {
 }
 
 const { product } = Astro.props
-const siteOrigin = (Astro.site?.toString() || 'https://handr.dryfruit.workers.dev').replace(/\/+$/, '')
+const siteOrigin = (Astro.site?.toString() || 'https://hrdryfruits.com').replace(/\/+$/, '')
 const productUrl = `${siteOrigin}${getProductPath(product)}`
 
 const pageTitle = `Buy ${product.name} in Karachi | ${SITE.name}`
